@@ -1,0 +1,47 @@
+# ===== Python (backend) =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+venv/
+env/
+.venv/
+ENV/
+
+.env
+.env.local
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Frontend =====
+node_modules/
+dist/
+*.log
+
+# ===== Editor / IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== Project-specific =====
+/data/
+*.sim_log
+
+# ===== Runtime (start.sh / stop.sh) =====
+.run/
+
+# ===== Benchmark output (Stage 7) =====
+backend/results.json

@@ -1,0 +1,360 @@
+/* ==========================================================================
+   Stage 0 - Base layout and styling
+   Simulation canvas + status panel + controls info
+   ========================================================================== */
+
+:root {
+  --color-bg: #1a1d23;
+  --color-panel-bg: #23272f;
+  --color-border: #3a3f4b;
+  --color-text: #e6e6e6;
+  --color-text-muted: #9aa0aa;
+  --color-accent: #4da3ff;
+  --color-canvas-bg: #0d0f13;
+  --spacing-unit: 8px;
+  --border-radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  padding: calc(var(--spacing-unit) * 2);
+}
+
+/* ---------- App layout ---------- */
+
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) * 2);
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: var(--spacing-unit);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header h1 {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.app-header .stage-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.main-content {
+  display: flex;
+  gap: calc(var(--spacing-unit) * 2);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* ---------- Simulation canvas ---------- */
+
+.sim-view {
+  background-color: var(--color-canvas-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-unit);
+  flex: 1 1 640px;
+}
+
+#sim-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: var(--color-canvas-bg);
+  border-radius: var(--border-radius);
+}
+
+/* ---------- Side panel (state + controls) ---------- */
+
+.side-panel {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) * 2);
+}
+
+.panel-box {
+  background-color: var(--color-panel-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  padding: calc(var(--spacing-unit) * 2);
+}
+
+.panel-box h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: var(--spacing-unit);
+  color: var(--color-accent);
+}
+
+/* Vehicle state readout */
+
+.state-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) / 2);
+  font-size: 0.85rem;
+}
+
+.state-list li {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+
+.state-list li span.value {
+  color: var(--color-text);
+  font-family: "Consolas", "Courier New", monospace;
+}
+
+/* Controls info */
+
+.controls-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) / 2);
+  font-size: 0.85rem;
+}
+
+.controls-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-unit);
+  color: var(--color-text-muted);
+}
+
+.key {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  text-align: center;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.8rem;
+  color: var(--color-text);
+}
+
+/* Connection status indicator */
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing-unit) / 2);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #555;
+}
+
+.status-dot.connected {
+  background-color: #4caf50;
+}
+
+.status-dot.disconnected {
+  background-color: #e05252;
+}
+
+/* ---------- Trajectory legend (Stage 2) ---------- */
+
+.trajectory-legend {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) / 2);
+  margin-top: var(--spacing-unit);
+  padding-top: var(--spacing-unit);
+  border-top: 1px solid var(--color-border);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-unit);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Path planning panel (Stage 3) ---------- */
+
+.panel-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-unit);
+}
+
+.planning-controls {
+  display: flex;
+  gap: var(--spacing-unit);
+  margin-bottom: var(--spacing-unit);
+}
+
+.planning-controls select,
+.planning-controls button {
+  flex: 1;
+  padding: 6px 8px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  color: var(--color-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.planning-controls button:hover,
+.planning-controls select:hover {
+  border-color: var(--color-accent);
+}
+
+.planning-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.planning-table th,
+.planning-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.planning-table th {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.planning-table td:first-child {
+  color: var(--color-text);
+}
+
+#sim-canvas {
+  cursor: crosshair;
+}
+
+/* ---------- Autonomous drive panel (Stage 4) ---------- */
+
+.autonomous-mode-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-unit);
+  font-size: 0.85rem;
+  margin-bottom: var(--spacing-unit);
+}
+
+.mode-manual {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.mode-autonomous {
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.planning-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.planning-controls button:disabled:hover {
+  border-color: var(--color-border);
+}
+
+/* ---------- Mapping panel (Stage 5a) ---------- */
+
+.mapping-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-unit);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-unit);
+  cursor: pointer;
+}
+
+.mapping-toggle input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* ---------- Camera view (Stage 6) ---------- */
+
+.camera-view-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  background-color: #000;
+}
+
+.camera-view-wrapper canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#camera-overlay-canvas {
+  pointer-events: none; /* Clicks pass through to the WebGL canvas beneath, if ever needed */
+}
+
+/* ---------- Analytics panel (Stage 7) ---------- */
+
+.panel-hint code {
+  background-color: var(--color-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.75rem;
+  color: var(--color-text);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .main-content {
+    flex-direction: column;
+  }
+
+  .side-panel {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AV Sim Platform - Stage 7</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ===== Header ===== -->
+    <header class="app-header">
+      <h1>Autonomous Vehicle Simulation Platform</h1>
+      <span class="stage-label">Stage 7 — Analytics Dashboard</span>
+    </header>
+
+    <!-- ===== Main content: canvas + side panel ===== -->
+    <div class="main-content">
+
+      <!-- Simulation view -->
+      <section class="sim-view">
+        <canvas id="sim-canvas" width="640" height="480"></canvas>
+      </section>
+
+      <!-- Side panel -->
+      <aside class="side-panel">
+
+        <!-- Connection status -->
+        <div class="panel-box">
+          <h2>Connection</h2>
+          <div class="connection-status">
+            <span id="connection-status-dot" class="status-dot disconnected"></span>
+            <span id="connection-status-text">Disconnected</span>
+          </div>
+        </div>
+
+        <!-- Live-session analytics (Stage 7) -->
+        <div class="panel-box">
+          <h2>Analytics</h2>
+          <ul class="state-list">
+            <li>
+              <span>Elapsed time</span>
+              <span id="metrics-elapsed-time" class="value">0.0 s</span>
+            </li>
+            <li>
+              <span>Path length</span>
+              <span id="metrics-path-length" class="value">0.00 m</span>
+            </li>
+            <li>
+              <span>Collisions</span>
+              <span id="metrics-collision-count" class="value">0</span>
+            </li>
+            <li>
+              <span>Avg. localization drift</span>
+              <span id="metrics-avg-localization-drift" class="value">—</span>
+            </li>
+            <li>
+              <span>Avg. SLAM drift</span>
+              <span id="metrics-avg-slam-drift" class="value">—</span>
+            </li>
+          </ul>
+          <div class="planning-controls">
+            <button id="metrics-reset-button" type="button">Reset metrics</button>
+          </div>
+          <p class="panel-hint">
+            For batch algorithm comparisons, run <code>python run_benchmark.py</code> from the backend directory.
+          </p>
+        </div>
+
+        <!-- Vehicle state readout -->
+        <div class="panel-box">
+          <h2>Vehicle State</h2>
+          <ul class="state-list">
+            <li>
+              <span>Position X (m)</span>
+              <span id="state-pose-x" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Position Y (m)</span>
+              <span id="state-pose-y" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Heading θ (rad)</span>
+              <span id="state-pose-theta" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Linear velocity (m/s)</span>
+              <span id="state-linear-velocity" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Angular velocity (rad/s)</span>
+              <span id="state-angular-velocity" class="value">0.00</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Sensor readings (Stage 1) -->
+        <div class="panel-box">
+          <h2>Sensors</h2>
+          <ul class="state-list">
+            <li>
+              <span>Encoder — Left (m/s)</span>
+              <span id="sensor-encoder-left" class="value">0.000</span>
+            </li>
+            <li>
+              <span>Encoder — Right (m/s)</span>
+              <span id="sensor-encoder-right" class="value">0.000</span>
+            </li>
+            <li>
+              <span>IMU — Angular velocity (rad/s)</span>
+              <span id="sensor-imu-angular" class="value">0.000</span>
+            </li>
+            <li>
+              <span>IMU — Linear accel (m/s²)</span>
+              <span id="sensor-imu-accel" class="value">0.000</span>
+            </li>
+            <li>
+              <span>LiDAR — Ray count</span>
+              <span id="sensor-lidar-ray-count" class="value">0</span>
+            </li>
+            <li>
+              <span>LiDAR — Min distance (m)</span>
+              <span id="sensor-lidar-min-distance" class="value">0.00</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Localization (Stage 2) -->
+        <div class="panel-box">
+          <h2>Localization</h2>
+          <ul class="state-list">
+            <li>
+              <span>Estimated X (m)</span>
+              <span id="loc-estimate-x" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Estimated Y (m)</span>
+              <span id="loc-estimate-y" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Odometry-only drift (m)</span>
+              <span id="loc-odometry-drift" class="value">0.000</span>
+            </li>
+            <li>
+              <span>Fused (Kalman) drift (m)</span>
+              <span id="loc-fused-drift" class="value">0.000</span>
+            </li>
+          </ul>
+          <div class="trajectory-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#4caf50"></span>Ground truth</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#e0a852"></span>Odometry</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#4da3ff"></span>Fused estimate</span>
+          </div>
+        </div>
+
+        <!-- Path planning (Stage 3) -->
+        <div class="panel-box">
+          <h2>Path Planning</h2>
+          <p class="panel-hint">Click on the map to set a destination.</p>
+
+          <div class="planning-controls">
+            <select id="planning-algorithm-select">
+              <option value="a_star">A*</option>
+              <option value="dijkstra">Dijkstra</option>
+              <option value="rrt">RRT</option>
+              <option value="all">Compare all</option>
+            </select>
+            <button id="planning-clear-button" type="button">Clear</button>
+          </div>
+
+          <table class="planning-table">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Found</th>
+                <th>Time</th>
+                <th>Length</th>
+                <th>Nodes</th>
+              </tr>
+            </thead>
+            <tbody id="planning-results-body"></tbody>
+          </table>
+
+          <p id="planning-summary" class="panel-hint"></p>
+          <p id="planning-status" class="panel-hint">Click on the map to set a destination.</p>
+        </div>
+
+        <!-- Autonomous drive (Stage 4) -->
+        <div class="panel-box">
+          <h2>Autonomous Drive</h2>
+          <div class="autonomous-mode-indicator">
+            <span>Mode:</span>
+            <span id="autonomous-mode-text" class="mode-manual">Manual</span>
+          </div>
+          <div class="planning-controls">
+            <button id="autonomous-start-button" type="button">Start</button>
+            <button id="autonomous-stop-button" type="button" disabled>Stop</button>
+          </div>
+          <p id="autonomous-status" class="panel-hint">Plan a path, then press Start.</p>
+          <div class="trajectory-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#4caf50"></span>Active path</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f0883e"></span>Dynamic obstacle</span>
+          </div>
+        </div>
+
+        <!-- Mapping (Stage 5a) -->
+        <div class="panel-box">
+          <h2>Mapping (ground-truth pose)</h2>
+          <ul class="state-list">
+            <li>
+              <span>Occupied cells</span>
+              <span id="mapping-occupied-count" class="value">0</span>
+            </li>
+            <li>
+              <span>Free cells</span>
+              <span id="mapping-free-count" class="value">0</span>
+            </li>
+            <li>
+              <span>Total known cells</span>
+              <span id="mapping-known-count" class="value">0</span>
+            </li>
+          </ul>
+          <label class="mapping-toggle">
+            <input type="checkbox" id="mapping-show-free-toggle" checked />
+            <span>Show free cells</span>
+          </label>
+          <div class="trajectory-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:rgba(224,82,82,0.8)"></span>Occupied (learned)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:rgba(77,163,255,0.4)"></span>Free (learned)</span>
+          </div>
+        </div>
+
+        <!-- SLAM (Stage 5b) -->
+        <div class="panel-box">
+          <h2>SLAM (estimated pose)</h2>
+          <ul class="state-list">
+            <li>
+              <span>Estimated X (m)</span>
+              <span id="slam-estimate-x" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Estimated Y (m)</span>
+              <span id="slam-estimate-y" class="value">0.00</span>
+            </li>
+            <li>
+              <span>Drift vs. ground truth (m)</span>
+              <span id="slam-drift" class="value">0.000</span>
+            </li>
+            <li>
+              <span>Last match score</span>
+              <span id="slam-match-score" class="value">0.00</span>
+            </li>
+            <li>
+              <span>SLAM map known cells</span>
+              <span id="slam-known-count" class="value">0</span>
+            </li>
+          </ul>
+          <label class="mapping-toggle">
+            <input type="checkbox" id="mapping-show-slam-toggle" />
+            <span>Show SLAM map on canvas</span>
+          </label>
+          <div class="trajectory-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#c084fc"></span>SLAM estimated pose</span>
+          </div>
+        </div>
+
+        <!-- Camera (Stage 6) -->
+        <div class="panel-box">
+          <h2>Camera</h2>
+          <label class="mapping-toggle">
+            <input type="checkbox" id="camera-view-toggle" />
+            <span>Show camera feed</span>
+          </label>
+          <div id="camera-panel-content" style="display: none; margin-top: 8px;">
+            <div class="camera-view-wrapper">
+              <canvas id="camera-canvas" width="320" height="240"></canvas>
+              <canvas id="camera-overlay-canvas" width="320" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard controls info -->
+        <div class="panel-box">
+          <h2>Controls</h2>
+          <ul class="controls-list">
+            <li><span class="key">W</span> / <span class="key">&#8593;</span> Move forward</li>
+            <li><span class="key">S</span> / <span class="key">&#8595;</span> Move backward</li>
+            <li><span class="key">A</span> / <span class="key">&#8592;</span> Turn left</li>
+            <li><span class="key">D</span> / <span class="key">&#8594;</span> Turn right</li>
+          </ul>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <!-- ===== Scripts (order matters: dependencies loaded before main.js) ===== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/api-client.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/map-renderer.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/sensor-panel.js"></script>
+  <script src="js/trajectory-tracker.js"></script>
+  <script src="js/planning-client.js"></script>
+  <script src="js/planning-panel.js"></script>
+  <script src="js/autonomous-drive.js"></script>
+  <script src="js/camera/camera-scene.js"></script>
+  <script src="js/camera/camera-view.js"></script>
+  <script src="js/camera/detection-overlay.js"></script>
+  <script src="js/analytics-dashboard.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
